@@ -1,0 +1,17 @@
+# profiles.yml — place this in ~/.dbt/profiles.yml (NOT in the project folder)
+# Fill in your Snowflake credentials below
+
+cms_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: YOUR_SNOWFLAKE_ACCOUNT      # e.g. abc12345.ap-southeast-1
+      user: YOUR_USERNAME
+      password: YOUR_PASSWORD
+      role: ACCOUNTADMIN                    # or your assigned role
+      database: HEALTHCARE_ANALYTICS        # your Snowflake database name
+      warehouse: COMPUTE_WH                 # your virtual warehouse name
+      schema: CMS_DATA                      # raw source schema
+      threads: 4
+      client_session_keep_alive: False

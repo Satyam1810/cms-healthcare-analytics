@@ -1,0 +1,57 @@
+version: 2
+
+models:
+
+  - name: fct_provider_performance
+    description: >
+      Provider-level performance fact table. One row per NPI.
+      Contains KPIs for service volume, Medicare payment rates,
+      anomaly flags, and percentile rankings within specialty.
+      Used as the primary data source for the Power BI operational dashboard.
+    columns:
+      - name: npi
+        description: National Provider Identifier — primary key
+        tests:
+          - unique
+          - not_null
+      - name: provider_specialty
+        description: Clinical specialty of the provider
+        tests:
+          - not_null
+      - name: avg_payment_rate_pct
+        description: Average % of submitted charges paid by Medicare
+        tests:
+          - not_null
+      - name: performance_tier
+        description: Provider tier relative to specialty average
+        tests:
+          - accepted_values:
+              values: ['Above Average', 'Within Range', 'Below Average']
+      - name: total_services
+        description: Total Medicare services performed across all procedure codes
+        tests:
+          - not_null
+      - name: has_anomaly_flag
+        description: True if any payment anomaly was detected for this provider
+        tests:
+          - not_null
+
+  - name: dim_provider_specialty
+    description: >
+      Specialty-level dimension table for Power BI slicers.
+      National-level aggregates, anomaly rates, and volume tier per specialty.
+    columns:
+      - name: provider_specialty
+        description: Primary key — unique specialty name
+        tests:
+          - unique
+          - not_null
+      - name: volume_tier
+        description: Classification of specialty by total national service volume
+        tests:
+          - accepted_values:
+              values: ['High Volume', 'Medium Volume', 'Low Volume']
+      - name: anomaly_rate_per_100_providers
+        description: Payment anomaly rate normalised per 100 providers
+        tests:
+          - not_null

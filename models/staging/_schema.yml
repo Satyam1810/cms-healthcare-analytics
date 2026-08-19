@@ -1,0 +1,61 @@
+version: 2
+
+models:
+
+  - name: stg_cms_providers
+    description: >
+      Cleaned and standardised CMS provider records. Applies data quality rules:
+      removes null NPIs, zero-service rows, and missing state records.
+      Flags anomalous payment records (negative payments, payment > charge)
+      for downstream governance reporting. One row per NPI + HCPCS code.
+    columns:
+      - name: npi
+        description: National Provider Identifier
+        tests:
+          - not_null
+      - name: provider_specialty
+        description: Upper-cased, trimmed clinical specialty
+        tests:
+          - not_null
+      - name: service_count
+        description: Number of services performed — must be > 0 after filter
+        tests:
+          - not_null
+      - name: avg_submitted_charge
+        description: Average charge submitted to Medicare per service
+        tests:
+          - not_null
+      - name: avg_medicare_payment
+        description: Average Medicare reimbursement per service
+        tests:
+          - not_null
+      - name: flag_negative_payment
+        description: True if Medicare payment amount is negative
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+      - name: flag_payment_exceeds_charge
+        description: True if payment exceeds submitted charge (data anomaly)
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+
+  - name: stg_specialty_summary
+    description: >
+      Specialty + state level pre-aggregation of provider data.
+      Used as the upstream input to dim_provider_specialty mart.
+    columns:
+      - name: provider_specialty
+        description: Clinical specialty name
+        tests:
+          - not_null
+      - name: provider_state
+        description: US state code
+        tests:
+          - not_null
+      - name: provider_count
+        description: Distinct provider count per specialty-state
+        tests:
+          - not_null

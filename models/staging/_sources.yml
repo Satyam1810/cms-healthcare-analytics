@@ -1,0 +1,36 @@
+version: 2
+
+sources:
+  - name: cms_raw
+    description: >
+      Raw CMS Medicare Physician & Other Practitioners dataset loaded into
+      Snowflake from data.cms.gov. Contains provider-level claim and
+      payment data across all US Medicare service categories.
+    database: HEALTHCARE_ANALYTICS
+    schema: CMS_DATA
+    tables:
+      - name: cms_providers
+        description: >
+          One row per NPI (provider) per HCPCS procedure code.
+          Covers submitted charges, Medicare payments, and service counts.
+        columns:
+          - name: npi
+            description: National Provider Identifier — unique provider ID
+            tests:
+              - not_null
+          - name: provider_type
+            description: Clinical specialty of the provider
+            tests:
+              - not_null
+          - name: average_submitted_chrg_amt
+            description: Average charge submitted by the provider per service
+            tests:
+              - not_null
+          - name: average_medicare_payment_amt
+            description: Average amount Medicare paid for the service
+            tests:
+              - not_null
+          - name: line_srvc_cnt
+            description: Number of services performed
+            tests:
+              - not_null
